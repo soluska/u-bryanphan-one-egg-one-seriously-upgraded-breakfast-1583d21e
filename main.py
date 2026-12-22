@@ -42,7 +42,11 @@ def main() -> None:
             f.write(ENTRY + "\n")
             f.flush()
             os.fsync(f.fileno())
+        # mkstemp creates the temp file mode 0600; make the result
+        # world-readable (0644) so the grader can read it as another user.
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, output_path)
+        os.chmod(output_path, 0o644)
     except BaseException:
         try:
             os.unlink(tmp_path)
